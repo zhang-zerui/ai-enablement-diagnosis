@@ -184,7 +184,8 @@ export interface RoadmapPhase {
   key: 'quick' | 'data' | 'agent'
   title: string
   days: string
-  items: { processId: ProcessId; name: string; deliverable: string; kpi: string }[]
+  goal: string
+  items: { processId?: ProcessId; name: string; deliverable: string; kpi: string }[]
 }
 
 export interface DiagnosisResult {
