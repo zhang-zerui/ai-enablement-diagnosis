@@ -34,7 +34,8 @@ export interface AllowedSets {
 
 /** 从诊断结果和客户画像里收集所有“允许出现”的数字 */
 export function collectAllowed(result: DiagnosisResult, profile: Profile): AllowedSets {
-  const money: number[] = [result.totals.agentSaving.value]
+  const t = result.totals
+  const money: number[] = [t.agentLabor.value, t.agentBusiness.value, t.agentTotal.value, t.agentUpside.value]
   const percent: number[] = [100]
   const hours: number[] = []
   const weeks: number[] = []
@@ -44,7 +45,7 @@ export function collectAllowed(result: DiagnosisResult, profile: Profile): Allow
     // 路线图的天数区间“第 31–60 天”中，前一个数没有单位
     30, 31, 60, 61, 90,
     result.totals.agentCount,
-    result.totals.officialCount,
+    result.totals.coveredCount,
     result.totals.deferCount,
     profile.skuCount,
     profile.platforms.length,
@@ -59,12 +60,17 @@ export function collectAllowed(result: DiagnosisResult, profile: Profile): Allow
   if (o) count.push(o.mid)
 
   for (const r of result.processes) {
-    money.push(r.annualSaving.value, r.rawSaving.value, r.hourlyWage.value)
-    percent.push(r.aiRatio.value * 100, r.officialDiscount.value * 100, r.feasibility.value * 100, r.riskDiscount.value * 100)
+    money.push(r.totalValue.value, r.laborSaving.value, r.businessGain.value, r.upside.value, r.rawSaving.value, r.hourlyWage.value)
+    percent.push(r.aiRatio.value * 100, r.coverage.value * 100, r.feasibility.value * 100, r.riskDiscount.value * 100)
     hours.push(r.weeklyHours.value)
     weeks.push(r.launchWeeks.value)
     count.push(r.rank, r.priority.value, r.painMultiplier.value, r.order)
-    for (const s of r.annualSaving.steps) if (s.unit === '元/年') money.push(s.value)
+    for (const m of [r.laborSaving, r.businessGain, r.upside]) {
+      for (const s of m.steps) {
+        if (s.unit === '元/年') money.push(s.value)
+        if (s.unit === '%') percent.push(s.value * 100)
+      }
+    }
   }
   return { money, percent, hours, weeks, days: [30, 60, 90, 1, 31, 61], count }
 }
