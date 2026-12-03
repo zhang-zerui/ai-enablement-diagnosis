@@ -20,7 +20,11 @@ export function Overview({ result, profile, a }: { result: DiagnosisResult; prof
     <>
       <PageTitle
         title="诊断结论"
-        desc={`建议先在 ${t.agentCount} 个环节自建 Agent。价值主要来自减少业务损失，其次是节省人力；增收潜力只做参考，不计入总额。`}
+        desc={`建议先在 ${t.agentCount} 个环节自建 Agent。${
+          t.agentBusiness.value >= t.agentLabor.value
+            ? '价值主要来自减少业务损失，其次是节省人力'
+            : '这家规模下价值主要来自节省人力，业务损失减少是其次'
+        }；增收潜力只做参考，不计入总额。`}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
