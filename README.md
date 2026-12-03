@@ -2,7 +2,7 @@
 
 **一句话定位**：给 AI 赋能服务商用的售前工具。顾问录入客户画像，几秒钟给出“这家企业哪些环节该先上 AI、每年能省多少钱、90 天怎么落地”，每个数字都能点开看计算过程。
 
-线上地址：_部署后补充_
+线上地址：https://ai-enablement-diagnosis.vercel.app
 
 ![桌面端](docs/screenshots/desktop.png)
 
