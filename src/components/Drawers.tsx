@@ -1,9 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
-import { COVERAGE_LABEL, PLATFORMS, RISK_LABEL, label, PAINS } from '../data/options'
+import { COVERAGE_LABEL, COVERAGE_SOURCE_LABEL, PLATFORMS, RISK_LABEL, SAAS_TOOLS, label, PAINS } from '../data/options'
 import { PROCESS_MAP } from '../data/processes'
 import { formatMetric } from '../engine/format'
 import type { DiagnosisResult, ProcessId, Profile } from '../engine/types'
-import { ASSUMPTION_NOTE, type CalcTarget, LabelBadge, MODE_TEXT, Num } from './ui'
+import { ASSUMPTION_NOTE, type CalcTarget, LabelTag, MODE_TEXT, Num } from './ui'
 
 function Sheet({ title, onClose, children, z = 40 }: { title: ReactNode; onClose: () => void; children: ReactNode; z?: number }) {
   useEffect(() => {
@@ -35,9 +35,9 @@ export function CalcDrawer({ target, onClose }: { target: CalcTarget; onClose: (
   const { metric } = target
   return (
     <Sheet title={target.title} onClose={onClose} z={60}>
-      <div className="mb-4 rounded-lg bg-indigo-50 p-3">
-        <div className="text-xs text-indigo-700">结果</div>
-        <div className="text-2xl font-semibold tabular-nums text-indigo-900">{formatMetric(metric.value, metric.unit)}</div>
+      <div className="mb-4 rounded-lg bg-slate-50 p-4">
+        <div className="text-xs text-slate-500">结果</div>
+        <div className="text-2xl font-semibold tabular-nums text-slate-900">{formatMetric(metric.value, metric.unit)}</div>
       </div>
       <ol className="space-y-3">
         {metric.steps.map((s, i) => (
@@ -53,7 +53,7 @@ export function CalcDrawer({ target, onClose }: { target: CalcTarget; onClose: (
           </li>
         ))}
       </ol>
-      <p className="mt-4 text-xs text-slate-400">所有系数为{ASSUMPTION_NOTE}，可在“假设面板”中修改并实时重算。</p>
+      <p className="mt-4 text-xs text-slate-400">所有系数为{ASSUMPTION_NOTE}，可在报告的“假设与口径”页修改并实时重算。</p>
     </Sheet>
   )
 }
@@ -62,24 +62,25 @@ export function ProcessDrawer({ id, result, profile, onClose }: { id: ProcessId;
   const r = result.processes.find((p) => p.id === id)!
   const d = PROCESS_MAP[id]
   const rows: [string, ReactNode][] = [
+    ['业务损失减少', <Num m={r.businessGain} title={`${r.name} · 业务损失减少`} />],
+    ['人力节省', <Num m={r.laborSaving} title={`${r.name} · 人力节省`} />],
+    ['年化总价值', <Num m={r.totalValue} title={`${r.name} · 年化总价值`} className="font-semibold" />],
+    ['增收潜力（不计入）', <Num m={r.upside} title={`${r.name} · 增收潜力`} />],
     ['每周人时', <Num m={r.weeklyHours} title={`${r.name} · 每周人时`} />],
     ['AI 可替代比例', <Num m={r.aiRatio} title={`${r.name} · AI 可替代比例`} />],
-    ['时薪', <Num m={r.hourlyWage} title={`${r.name} · 时薪`} />],
-    ['节省价值（未加权）', <Num m={r.rawSaving} title={`${r.name} · 节省价值`} />],
     ['痛点加权', <Num m={r.painMultiplier} title={`${r.name} · 痛点加权`} />],
-    ['官方覆盖折扣', <Num m={r.officialDiscount} title={`${r.name} · 官方覆盖折扣`} />],
-    ['自建增量年节省', <Num m={r.annualSaving} title={`${r.name} · 自建增量年节省`} className="font-semibold" />],
+    ['现有工具覆盖折扣', <Num m={r.coverage} title={`${r.name} · 现有工具覆盖折扣`} />],
     ['可行性', <Num m={r.feasibility} title={`${r.name} · 可行性`} />],
     ['风险折扣', <Num m={r.riskDiscount} title={`${r.name} · 风险折扣`} />],
     ['优先级指数', <Num m={r.priority} title={`${r.name} · 优先级指数`} className="font-semibold" />],
-    ['实施难度', <Num m={r.difficulty} title={`${r.name} · 实施难度`} />],
     ['预计上线周期', <Num m={r.launchWeeks} title={`${r.name} · 预计上线周期`} />],
   ]
+  const custom = (profile.customPains ?? []).filter((c) => c.processId === id && c.text.trim())
   return (
     <Sheet
       title={
         <span className="flex flex-wrap items-center gap-2">
-          {String(d.order).padStart(2, '0')} {d.name} <LabelBadge label={r.label} />
+          {String(d.order).padStart(2, '0')} {d.name} <LabelTag label={r.label} />
         </span>
       }
       onClose={onClose}
@@ -98,11 +99,14 @@ export function ProcessDrawer({ id, result, profile, onClose }: { id: ProcessId;
           </div>
         ))}
       </dl>
-      {r.hitPains.length > 0 && (
-        <p className="mt-2 text-xs text-amber-700">命中痛点：{r.hitPains.map((p) => label(PAINS, p)).join('、')}</p>
+      {(r.hitPains.length > 0 || custom.length > 0) && (
+        <p className="mt-3 text-xs leading-relaxed text-slate-600">
+          命中痛点：{[...r.hitPains.map((p) => label(PAINS, p)), ...custom.map((c) => `“${c.text}”（客户原话）`)].join('、')}
+        </p>
       )}
+      {d.bizValue && <p className="mt-2 text-xs leading-relaxed text-slate-600">业务价值：{d.bizValue.note}</p>}
 
-      <h4 className="mt-5 text-sm font-semibold text-slate-900">官方工具覆盖</h4>
+      <h4 className="mt-5 text-sm font-semibold text-slate-900">现有工具覆盖：{COVERAGE_SOURCE_LABEL[r.coverageSource]}</h4>
       <p className="mt-1 text-xs text-slate-600">{d.officialCoverage.summary}</p>
       <ul className="mt-2 space-y-1 text-xs">
         {profile.platforms.map((pl) => {
@@ -114,6 +118,18 @@ export function ProcessDrawer({ id, result, profile, onClose }: { id: ProcessId;
             </li>
           )
         })}
+        {d.saasCoverage && (
+          <li className="flex gap-2">
+            <span className="w-24 shrink-0 text-slate-500">ERP / SaaS</span>
+            <span className="text-slate-800">
+              {label(SAAS_TOOLS, d.saasCoverage.tool)}：{profile.saasTools.includes(d.saasCoverage.tool) ? '在用' : '未在用'}
+            </span>
+          </li>
+        )}
+        <li className="flex gap-2">
+          <span className="w-24 shrink-0 text-slate-500">自研</span>
+          <span className="text-slate-800">{profile.selfBuilt.includes(id) ? '已覆盖' : '未覆盖'}</span>
+        </li>
       </ul>
 
       <h4 className="mt-5 text-sm font-semibold text-slate-900">资损风险：{RISK_LABEL[d.lossRisk.level]}</h4>
@@ -129,9 +145,9 @@ export function ProcessDrawer({ id, result, profile, onClose }: { id: ProcessId;
       <h4 className="mt-5 text-sm font-semibold text-slate-900">数据依赖</h4>
       <div className="mt-1 flex flex-wrap gap-1.5">
         {d.dataDeps.map((x) => (
-          <span key={x.name} className={`rounded px-1.5 py-0.5 text-xs ${x.needsErp ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700'}`}>
+          <span key={x.name} className={`rounded px-1.5 py-0.5 text-xs ${x.internal ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700'}`}>
             {x.name}
-            {x.needsErp && ' · 需 ERP'}
+            {x.internal && ' · 企业内部数据'}
           </span>
         ))}
       </div>

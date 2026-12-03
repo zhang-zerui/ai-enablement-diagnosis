@@ -1,56 +1,54 @@
 import type { DiagnosisResult } from '../engine/types'
-import { Card, LABEL_META, LabelBadge, Num, useUi } from './ui'
+import { Card, LABEL_META, LabelTag, Num, useUi } from './ui'
 
-/** AI 改造地图：10 个环节的横向流程链，底色深浅 = 优先级 */
+/** AI 改造地图：10 个环节按业务流程排开；左侧色条 = 标签，条形长度 = 年化总价值 */
 export function ProcessMap({ result }: { result: DiagnosisResult }) {
   const { openProcess } = useUi()
   const nodes = [...result.processes].sort((a, b) => a.order - b.order)
-  const maxP = Math.max(...nodes.map((n) => n.priority.value), 0.0001)
+  const maxV = Math.max(...nodes.map((n) => n.totalValue.value), 1)
 
   return (
     <Card
       title="AI 改造地图"
-      subtitle="10 个环节按业务流程排开，底色越深优先级越高；点节点看完整计算过程"
+      subtitle="按业务流程排开 10 个环节。条形长度 = 年化总价值；点环节看完整计算过程"
       right={
-        <div className="flex flex-wrap gap-1.5 print:hidden">
-          {(['agent', 'official', 'defer'] as const).map((l) => (
-            <LabelBadge key={l} label={l} />
+        <div className="flex flex-wrap gap-3">
+          {(['agent', 'covered', 'defer'] as const).map((l) => (
+            <LabelTag key={l} label={l} />
           ))}
         </div>
       }
     >
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5 xl:grid-cols-10 print:grid-cols-10 print:gap-1">
-        {nodes.map((n) => {
-          const t = n.priority.value / maxP
-          const bg = `rgba(79, 70, 229, ${0.06 + 0.5 * t})`
-          return (
-            <li key={n.id} className="relative">
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => openProcess(n.id)}
-                onKeyDown={(e) => e.key === 'Enter' && openProcess(n.id)}
-                className="flex h-full cursor-pointer flex-col gap-1.5 rounded-lg border p-2 transition hover:ring-2 hover:ring-indigo-400 print:p-1"
-                style={{ background: bg, borderColor: LABEL_META[n.label].dot, borderWidth: n.label === 'agent' ? 2 : 1 }}
-              >
-                <div className="flex items-center justify-between gap-1 text-[11px] text-slate-600">
-                  <span className="tabular-nums">{String(n.order).padStart(2, '0')}</span>
-                  <span className={`rounded px-1 font-semibold tabular-nums ${n.rank <= 3 ? 'bg-slate-900 text-white' : 'text-slate-500'}`}>
-                    #{n.rank}
+      <ol className="grid gap-2 sm:grid-cols-2">
+        {nodes.map((n) => (
+          <li key={n.id}>
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => openProcess(n.id)}
+              onKeyDown={(e) => e.key === 'Enter' && openProcess(n.id)}
+              className="group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-lg border border-slate-200 py-2.5 pl-4 pr-3 transition hover:border-indigo-300"
+            >
+              <span className="absolute inset-y-0 left-0 w-1" style={{ background: LABEL_META[n.label].dot }} />
+              <span className="w-6 shrink-0 text-xs tabular-nums text-slate-400">{String(n.order).padStart(2, '0')}</span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-sm font-medium text-slate-900 group-hover:text-indigo-700">{n.name}</span>
+                  <span className="shrink-0 text-sm text-slate-700">
+                    <Num m={n.totalValue} title={`${n.name} · 年化总价值`} />
                   </span>
                 </div>
-                <div className="text-[13px] font-semibold leading-tight text-slate-900 print:text-[10px]">{n.name}</div>
-                <div className="text-xs text-slate-700 print:text-[9px]">
-                  <Num m={n.annualSaving} title={`${n.name} · 自建增量年节省`} />
-                  <span className="text-slate-500">/年</span>
+                <div className="mt-1.5 h-1.5 rounded-full bg-slate-100">
+                  <div className="h-1.5 rounded-full" style={{ width: `${Math.max(2, (n.totalValue.value / maxV) * 100)}%`, background: LABEL_META[n.label].dot, opacity: 0.7 }} />
                 </div>
-                <div className="mt-auto">
-                  <LabelBadge label={n.label} />
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <LabelTag label={n.label} />
+                  <span className="text-xs tabular-nums text-slate-400">优先级第 {n.rank}</span>
                 </div>
               </div>
-            </li>
-          )
-        })}
+            </div>
+          </li>
+        ))}
       </ol>
     </Card>
   )

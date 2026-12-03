@@ -2,17 +2,33 @@ import { useMemo, useState } from 'react'
 import { checkNumbers, collectAllowed } from '../engine/numberCheck'
 import { buildFacts, templateProposal } from '../engine/proposalTemplate'
 import type { DiagnosisResult, Profile } from '../engine/types'
-import { Card } from './ui'
+import { Button, Card } from './ui'
 
 type Source = 'llm' | 'template'
 
 const FAKE_SENTENCE = '上线后广告浪费预计减少 42.5%，一年多赚 137 万元。'
 
-export function ProposalPanel({ result, profile }: { result: DiagnosisResult; profile: Profile }) {
+export interface ProposalState {
+  text: string
+  source: Source | null
+}
+
+export function ProposalPanel({
+  result,
+  profile,
+  value,
+  onChange,
+}: {
+  result: DiagnosisResult
+  profile: Profile
+  value: ProposalState
+  onChange: (v: ProposalState) => void
+}) {
   const facts = useMemo(() => buildFacts(result, profile), [result, profile])
   const allowed = useMemo(() => collectAllowed(result, profile), [result, profile])
-  const [text, setText] = useState('')
-  const [source, setSource] = useState<Source | null>(null)
+  const { text, source } = value
+  const setText = (t: string | ((prev: string) => string)) => onChange({ text: typeof t === 'function' ? t(text) : t, source })
+  const setResult = (t: string, s: Source) => onChange({ text: t, source: s })
   const [note, setNote] = useState('')
   const [loading, setLoading] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -33,16 +49,13 @@ export function ProposalPanel({ result, profile }: { result: DiagnosisResult; pr
       })
       const data = res.ok ? await res.json().catch(() => null) : null
       if (data && typeof data.text === 'string' && data.text.trim()) {
-        setText(data.text.trim())
-        setSource('llm')
+        setResult(data.text.trim(), 'llm')
       } else {
-        setText(templateProposal(facts))
-        setSource('template')
+        setResult(templateProposal(facts), 'template')
         setNote(data?.reason ?? (res.ok ? '接口未返回内容' : `接口不可用（HTTP ${res.status}）`))
       }
     } catch {
-      setText(templateProposal(facts))
-      setSource('template')
+      setResult(templateProposal(facts), 'template')
       setNote('接口超时或不可用')
     } finally {
       clearTimeout(timer)
@@ -74,37 +87,25 @@ export function ProposalPanel({ result, profile }: { result: DiagnosisResult; pr
 
   return (
     <Card
-      title="一页方案"
-      subtitle="LLM 只负责把上面算好的结果写成给老板看的文字，不算任何数；生成后逐个核对文中数字"
-      className={text ? '' : 'print:hidden'}
+      title="方案正文"
       right={
-        <div className="flex flex-wrap gap-2 print:hidden">
-          <button
-            type="button"
-            onClick={generate}
-            disabled={loading}
-            className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-          >
+        <div className="flex flex-wrap gap-2">
+          <Button variant={text ? 'secondary' : 'primary'} onClick={generate} disabled={loading}>
             {loading ? '生成中…' : text ? '重新生成' : '生成一页方案'}
-          </button>
-          <button
-            type="button"
-            onClick={copy}
-            disabled={!text}
-            className="rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-          >
-            {copied ? '已复制' : '复制方案文字'}
-          </button>
+          </Button>
+          <Button onClick={copy} disabled={!text}>
+            {copied ? '已复制' : '复制文字'}
+          </Button>
         </div>
       }
     >
       {!text ? (
-        <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500 print:hidden">
+        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-sm leading-relaxed text-slate-500">
           点“生成一页方案”。配置了 DEEPSEEK_API_KEY 时由 LLM 撰写；没配或调用失败，自动退回本地模板，演示照常进行。
         </p>
       ) : (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs print:hidden">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className={`rounded px-1.5 py-0.5 ${source === 'llm' ? 'bg-violet-50 text-violet-700' : 'bg-slate-100 text-slate-600'}`}>
               {source === 'llm' ? 'LLM 撰写' : '本地模板'}
             </span>
@@ -117,7 +118,7 @@ export function ProposalPanel({ result, profile }: { result: DiagnosisResult; pr
             </span>
           </div>
 
-          <div className="whitespace-pre-wrap rounded-lg bg-slate-50 p-4 text-[15px] leading-7 text-slate-800 print:bg-white print:p-1 print:text-[10px] print:leading-snug">
+          <div className="whitespace-pre-wrap rounded-lg bg-slate-50 p-5 text-[15px] leading-8 text-slate-800">
             {segments.map((seg, i) =>
               seg.tok ? (
                 <mark
@@ -138,12 +139,12 @@ export function ProposalPanel({ result, profile }: { result: DiagnosisResult; pr
           </div>
 
           {!check.passed && (
-            <p className="text-xs text-rose-700 print:hidden">
+            <p className="text-xs text-rose-700">
               标红的数字在结构化结果里找不到：{check.unmatched.map((t) => t.text).join('、')}。请删掉或改成页面上的数字后再发给客户。
             </p>
           )}
 
-          <details className="print:hidden">
+          <details>
             <summary className="cursor-pointer text-xs text-slate-500">编辑方案文字（实时校验）</summary>
             <textarea
               value={text}

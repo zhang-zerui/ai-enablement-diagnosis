@@ -7,11 +7,11 @@ const W = 640
 const H = 380
 const PAD = { l: 56, r: 16, t: 16, b: 40 }
 
-/** 价值-难度矩阵：横轴实施难度，纵轴自建增量年节省 */
+/** 价值-难度矩阵：横轴实施难度，纵轴年化总价值 */
 export function ValueMatrix({ result }: { result: DiagnosisResult }) {
   const { openProcess } = useUi()
   const pts = result.processes
-  const maxY = Math.max(...pts.map((p) => p.annualSaving.value), 1) * 1.15
+  const maxY = Math.max(...pts.map((p) => p.totalValue.value), 1) * 1.15
   const maxX = Math.max(1, ...pts.map((p) => p.difficulty.value)) * 1.05
   const x = (v: number) => PAD.l + (v / maxX) * (W - PAD.l - PAD.r)
   const y = (v: number) => H - PAD.b - (v / maxY) * (H - PAD.t - PAD.b)
@@ -26,13 +26,13 @@ export function ValueMatrix({ result }: { result: DiagnosisResult }) {
   )
 
   return (
-    <Card title="价值-难度矩阵" subtitle="横轴：实施难度 =（1 − 可行性）+ 风险折扣；纵轴：自建增量年节省。分界线取 10 个环节的中位数">
-      <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <Card title="价值-难度矩阵" subtitle="横轴：实施难度 =（1 − 可行性）+ 风险折扣；纵轴：年化总价值（业务损失减少 + 人力节省）。分界线取 10 个环节的中位数">
+      <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[520px] sm:min-w-0" role="img" aria-label="价值难度散点图">
-        <rect x={PAD.l} y={PAD.t} width={tx - PAD.l} height={ty - PAD.t} className="fill-emerald-50" />
-        <rect x={tx} y={PAD.t} width={W - PAD.r - tx} height={ty - PAD.t} className="fill-indigo-50" />
+        <rect x={PAD.l} y={PAD.t} width={tx - PAD.l} height={ty - PAD.t} className="fill-indigo-50/70" />
+        <rect x={tx} y={PAD.t} width={W - PAD.r - tx} height={ty - PAD.t} className="fill-slate-50" />
         <rect x={PAD.l} y={ty} width={tx - PAD.l} height={H - PAD.b - ty} className="fill-slate-50" />
-        <rect x={tx} y={ty} width={W - PAD.r - tx} height={H - PAD.b - ty} className="fill-rose-50/60" />
+        <rect x={tx} y={ty} width={W - PAD.r - tx} height={H - PAD.b - ty} className="fill-white" />
         {quad('速赢', PAD.l + 8, PAD.t + 18, 'start')}
         {quad('重点投入', W - PAD.r - 8, PAD.t + 18, 'end')}
         {quad('顺手做', PAD.l + 8, H - PAD.b - 8, 'start')}
@@ -50,11 +50,11 @@ export function ValueMatrix({ result }: { result: DiagnosisResult }) {
           实施难度 →
         </text>
         <text x={14} y={(H - PAD.b + PAD.t) / 2} textAnchor="middle" transform={`rotate(-90 14 ${(H - PAD.b + PAD.t) / 2})`} className="fill-slate-500 text-[12px]">
-          年节省 →
+          年化总价值 →
         </text>
         {pts.map((p) => {
           const cx = x(p.difficulty.value)
-          const cy = y(p.annualSaving.value)
+          const cy = y(p.totalValue.value)
           const right = cx > W - 120
           return (
             <g key={p.id} className="cursor-pointer" onClick={() => openProcess(p.id)}>

@@ -1,38 +1,29 @@
 import type { DiagnosisResult } from '../engine/types'
-import { Card } from './ui'
 
-const TONE = {
-  quick: 'border-emerald-500',
-  data: 'border-indigo-500',
-  agent: 'border-violet-500',
-} as const
-
-export function Roadmap({ result }: { result: DiagnosisResult }) {
+export function Roadmap({ result, compact = false }: { result: DiagnosisResult; compact?: boolean }) {
   return (
-    <Card title="90 天路线图" subtitle="速赢 → 数据打通 → 智能体闭环；每段列出交付物和验收指标">
-      <div className="grid gap-3 md:grid-cols-3 print:grid-cols-3 print:gap-1">
-        {result.roadmap.map((ph, i) => (
-          <div key={ph.key} className={`rounded-lg border-t-4 bg-slate-50 p-3 print:p-1 ${TONE[ph.key]}`}>
-            <div className="flex items-baseline justify-between gap-2">
-              <h3 className="font-semibold text-slate-900 print:text-[10px]">
-                {i + 1}. {ph.title}
-              </h3>
-              <span className="text-xs text-slate-500 print:text-[9px]">{ph.days}</span>
-            </div>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 print:hidden">{ph.goal}</p>
-            <ul className="mt-2 space-y-2 print:mt-1 print:space-y-0.5">
-              {ph.items.length === 0 && <li className="text-xs text-slate-400">本阶段无交付</li>}
-              {ph.items.map((it, j) => (
-                <li key={j} className="rounded-md bg-white p-2 text-xs ring-1 ring-slate-200 print:p-1 print:text-[8.5px]">
-                  <div className="font-medium text-slate-900">{it.name}</div>
-                  <div className="mt-0.5 text-slate-600">交付：{it.deliverable}</div>
-                  <div className="mt-0.5 text-emerald-700">验收：{it.kpi}</div>
-                </li>
-              ))}
-            </ul>
+    <div className={`grid gap-4 md:grid-cols-3 ${compact ? 'gap-2 md:gap-2' : ''}`}>
+      {result.roadmap.map((ph, i) => (
+        <div key={ph.key} className={`rounded-xl border border-slate-200 bg-white ${compact ? 'p-2' : 'p-5'}`}>
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className={`font-semibold text-slate-900 ${compact ? 'text-[11px]' : 'text-base'}`}>
+              <span className="text-indigo-600">{i + 1}</span> {ph.title}
+            </h3>
+            <span className={`text-slate-400 ${compact ? 'text-[9px]' : 'text-xs'}`}>{ph.days}</span>
           </div>
-        ))}
-      </div>
-    </Card>
+          {!compact && <p className="mt-2 text-sm leading-relaxed text-slate-500">{ph.goal}</p>}
+          <ul className={compact ? 'mt-1 space-y-1' : 'mt-4 space-y-3'}>
+            {ph.items.length === 0 && <li className="text-xs text-slate-400">本阶段无交付</li>}
+            {ph.items.map((it, j) => (
+              <li key={j} className={`border-l-2 border-indigo-100 ${compact ? 'pl-1.5 text-[10px] leading-snug' : 'pl-3 text-sm'}`}>
+                <div className="font-medium text-slate-900">{it.name}</div>
+                <div className={`text-slate-600 ${compact ? '' : 'mt-0.5'}`}>{it.deliverable}</div>
+                <div className={`text-slate-400 ${compact ? '' : 'mt-0.5 text-xs'}`}>验收：{it.kpi}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   )
 }
