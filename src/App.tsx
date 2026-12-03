@@ -37,6 +37,15 @@ export default function App() {
   const done = useCallback(() => go('/report/overview'), [go])
 
   const [, section, sub] = path.split('/')
+
+  // 直达链接：#/demo/A、#/demo/B、#/demo/C 直接打开示例客户的报告（面试演示、截图用）
+  useEffect(() => {
+    if (section !== 'demo') return
+    const pr = PRESETS.find((x) => x.id === sub)
+    if (pr) setDraft((d) => ({ ...d, profile: structuredClone(pr.profile), ready: true, presetId: pr.id }))
+    go(pr ? '/report/overview' : '/')
+  }, [section, sub, go, setDraft])
+
   let page: React.ReactNode
 
   if (section === 'new' && WIZARD_STEPS.some((s) => s.key === sub)) {

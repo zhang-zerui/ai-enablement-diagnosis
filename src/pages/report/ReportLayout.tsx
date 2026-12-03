@@ -42,7 +42,7 @@ export function ReportLayout({
       </div>
 
       <div className="lg:grid lg:grid-cols-[180px_1fr] lg:gap-8">
-        <nav className="-mx-4 mb-6 overflow-x-auto px-4 lg:mx-0 lg:mb-0 lg:px-0" aria-label="报告页">
+        <nav className="-mx-4 mb-6 overflow-x-auto px-4 lg:mx-0 lg:mb-0 lg:overflow-visible lg:px-0" aria-label="报告页">
           <ol className="flex gap-1 lg:sticky lg:top-20 lg:flex-col">
             {REPORT_TABS.map((t, i) => {
               const on = t.key === tab

@@ -94,7 +94,11 @@ export function Overview({ result, profile, a }: { result: DiagnosisResult; prof
           </div>
           <ul className="mt-3 space-y-1.5 text-sm text-slate-600">
             <li>
-              · 订单{storeWhere(profile.data.orderStore)}，库存{storeWhere(profile.data.inventoryStore)}，{label(DATA_ACCESS, profile.data.access)}
+              ·{' '}
+              {profile.data.orderStore === profile.data.inventoryStore
+                ? `订单和库存都${storeWhere(profile.data.orderStore)}`
+                : `订单${storeWhere(profile.data.orderStore)}，库存${storeWhere(profile.data.inventoryStore)}`}
+              ，{label(DATA_ACCESS, profile.data.access)}
             </li>
             <li>· {profile.data.metricOwner ? '有人负责利润和费用口径' : '没人负责利润口径：第二阶段先开口径定义工作坊'}</li>
             {deferred.length > 0 && <li>· 暂缓：{deferred.map((r) => r.name).join('、')}，季度复评</li>}
