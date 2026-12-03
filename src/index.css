@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: #f1f5f9;
+}
+
+/* 打印：一页 A4 诊断报告。根字号缩小，Tailwind 的 rem 尺寸整体随之缩放 */
+@media print {
+  @page {
+    size: A4;
+    margin: 8mm;
+  }
+  html {
+    font-size: 8.5px;
+  }
+  body {
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

@@ -44,7 +44,7 @@ export const PROCESSES: ProcessDef[] = [
     deliverable: { form: '多平台规则费率知识库 + 变更提醒 Agent', skill: 'ecom-rules-fee', isNew: false },
     painTags: ['compliance', 'profit'],
     launchWeeks: 3,
-    kpi: '规则查询与费率核对人时下降 {ratio}%，违规扣分次数环比下降',
+    kpi: '规则查询与费率核对人时下降 {ratio}，违规扣分次数环比下降',
   },
   {
     id: 'dataListing',
@@ -85,7 +85,7 @@ export const PROCESSES: ProcessDef[] = [
     deliverable: { form: '多平台商品主数据清洗 + 批量刊登 Agent', skill: 'ecom-data-prep（刊登部分需新建）', isNew: false },
     painTags: ['dataSilo'],
     launchWeeks: 3,
-    kpi: '单 SKU 跨平台上新人时下降 {ratio}%，刊登字段错误率下降',
+    kpi: '单 SKU 跨平台上新人时下降 {ratio}，刊登字段错误率下降',
   },
   {
     id: 'selection',
@@ -128,7 +128,7 @@ export const PROCESSES: ProcessDef[] = [
     deliverable: { form: '企业口径利润核算 Agent（日更 SKU 利润表 + 亏损预警）', skill: 'ecom-selection-profit', isNew: false },
     painTags: ['profit', 'dataSilo'],
     launchWeeks: 4,
-    kpi: '利润核算人时下降 {ratio}%，SKU 利润表从月更变日更',
+    kpi: '利润核算人时下降 {ratio}，SKU 利润表从月更变日更',
   },
   {
     id: 'creative',
@@ -168,7 +168,7 @@ export const PROCESSES: ProcessDef[] = [
     deliverable: { form: '钩子库 + 分镜脚本 + 多语种口播批量生成', skill: 'ecom-video-creative', isNew: false },
     painTags: ['creative', 'compliance'],
     launchWeeks: 3,
-    kpi: '单条素材制作人时下降 {ratio}%，周素材产出翻倍',
+    kpi: '单条素材制作人时下降 {ratio}，周素材产出翻倍',
   },
   {
     id: 'ads',
@@ -210,7 +210,7 @@ export const PROCESSES: ProcessDef[] = [
     deliverable: { form: '跨平台预算统筹 + 否词调价建议 Agent（人审批后执行）', skill: 'ecom-ads-plan', isNew: false },
     painTags: ['adWaste', 'profit'],
     launchWeeks: 5,
-    kpi: '广告日常调整人时下降 {ratio}%，无效花费占比下降',
+    kpi: '广告日常调整人时下降 {ratio}，无效花费占比下降',
   },
   {
     id: 'po',
@@ -242,7 +242,7 @@ export const PROCESSES: ProcessDef[] = [
     deliverable: { form: 'PO 自动制单 + 下单前校验（金额、MOQ、交期、重复单）', skill: 'ecom-po-build', isNew: false },
     painTags: ['stock'],
     launchWeeks: 4,
-    kpi: '制单与校验人时下降 {ratio}%，采购单差错为 0',
+    kpi: '制单与校验人时下降 {ratio}，采购单差错为 0',
   },
   {
     id: 'review',
@@ -285,7 +285,7 @@ export const PROCESSES: ProcessDef[] = [
     deliverable: { form: '跨平台经营驾驶舱 + 自动周报 Agent', skill: 'ecom-roi-review', isNew: false },
     painTags: ['dataSilo', 'adWaste'],
     launchWeeks: 3,
-    kpi: '周报制作人时下降 {ratio}%，复盘从周更变日更',
+    kpi: '周报制作人时下降 {ratio}，复盘从周更变日更',
   },
   {
     id: 'cs',
@@ -325,7 +325,7 @@ export const PROCESSES: ProcessDef[] = [
     deliverable: { form: '多平台统一客服 Copilot（标准问题自动回，退款类转人工）', skill: '需新建', isNew: true },
     painTags: ['cs'],
     launchWeeks: 3,
-    kpi: '客服人时下降 {ratio}%，24 小时响应率 ≥ 平台要求',
+    kpi: '客服人时下降 {ratio}，24 小时响应率 ≥ 平台要求',
   },
   {
     id: 'inventory',
@@ -364,7 +364,7 @@ export const PROCESSES: ProcessDef[] = [
     deliverable: { form: '全局补货计划 Agent（建议补货量 + 断货/库龄预警）', skill: '需新建（下游接 ecom-po-build）', isNew: true },
     painTags: ['stock'],
     launchWeeks: 5,
-    kpi: '补货计划人时下降 {ratio}%，断货天数与长库龄占比下降',
+    kpi: '补货计划人时下降 {ratio}，断货天数与长库龄占比下降',
   },
   {
     id: 'recon',
@@ -397,7 +397,7 @@ export const PROCESSES: ProcessDef[] = [
     deliverable: { form: '多平台自动对账 Agent（差异清单 + 可追溯台账）', skill: '需新建（单据部分可复用 ecom-receipt-ledger）', isNew: true },
     painTags: ['recon'],
     launchWeeks: 5,
-    kpi: '月结对账人时下降 {ratio}%，平台多扣费用追回有台账',
+    kpi: '月结对账人时下降 {ratio}，平台多扣费用追回有台账',
   },
 ]
 

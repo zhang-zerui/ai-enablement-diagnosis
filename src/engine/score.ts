@@ -198,6 +198,9 @@ function scoreProcess(def: ProcessDef, p: Profile, a: Assumptions) {
   // ⑦ 自建增量年节省 = 原始节省 × 痛点加权 × (1 − 官方覆盖折扣)
   const saving = raw * painMul * (1 - offDisc)
   const annualSaving = metric(saving, '元/年', [
+    ...weeklyHours.steps,
+    ...aiRatio.steps,
+    ...hourlyWage.steps,
     ...rawSaving.steps,
     ...painMultiplier.steps,
     step('官方覆盖折扣', 'Σ 各平台折扣 ÷ 平台数', `${pct(offDisc)}`, offDisc, '%'),
